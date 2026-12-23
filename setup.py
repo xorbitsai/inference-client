@@ -84,6 +84,10 @@ def build_long_description():
 
 
 def symlink_client():
+    # An unpacked sdist already contains the client files and has no submodule.
+    if os.path.isfile(os.path.join(repo_root, "PKG-INFO")):
+        return
+
     xinference_root = os.path.join(repo_root, "third_party", "inference", "xinference")
     dst_root = os.path.join(repo_root, "xinference_client")
 
@@ -103,33 +107,20 @@ def symlink_client():
     f = open(dst_init_file, mode="w", encoding="utf-8")
     f.close()
 
-    common_file = os.path.join(xinference_root, "client", "common.py")
-    dst_common_file = os.path.join(dst_root, "client", "common.py")
-    if os.path.exists(dst_common_file):
-        os.unlink(dst_common_file)
-    assert os.path.exists(common_file)
-    os.symlink(common_file, dst_common_file, target_is_directory=False)
-
-    types_file = os.path.join(xinference_root, "types.py")
-    dst_types_file = os.path.join(dst_root, "types.py")
-    if os.path.exists(dst_types_file):
-        os.unlink(dst_types_file)
-    assert os.path.exists(types_file)
-    os.symlink(types_file, dst_types_file, target_is_directory=False)
-
-    fields_file = os.path.join(xinference_root, "fields.py")
-    dst_fields_file = os.path.join(dst_root, "fields.py")
-    if os.path.exists(dst_fields_file):
-        os.unlink(dst_fields_file)
-    assert os.path.exists(fields_file)
-    os.symlink(fields_file, dst_fields_file, target_is_directory=False)
-
-    fields_file = os.path.join(xinference_root, "_compat.py")
-    dst_fields_file = os.path.join(dst_root, "_compat.py")
-    if os.path.exists(dst_fields_file):
-        os.unlink(dst_fields_file)
-    assert os.path.exists(fields_file)
-    os.symlink(fields_file, dst_fields_file, target_is_directory=False)
+    for relative_path in (
+        os.path.join("client", "common.py"),
+        "types.py",
+        "fields.py",
+        "_compat.py",
+        "request_priority.py",
+    ):
+        source = os.path.join(xinference_root, relative_path)
+        target = os.path.join(dst_root, relative_path)
+        if not os.path.isfile(source):
+            raise FileNotFoundError(source)
+        if os.path.islink(target):
+            os.unlink(target)
+        os.symlink(source, target)
 
 
 setup_options = dict(
