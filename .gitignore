@@ -148,3 +148,4 @@ xinference_client/client
 xinference_client/types.py
 xinference_client/fields.py
 xinference_client/_compat.py
+xinference_client/request_priority.py

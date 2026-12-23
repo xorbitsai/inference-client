@@ -83,6 +83,17 @@ jobs:
           python-version: ${{ matrix.python-version }}
           activate-environment: ${{ env.CONDA_ENV }}
 
+      - name: Test the wheel built from the source distribution
+        if: runner.os == 'Linux' && matrix.python-version == '3.12'
+        run: |
+          set -e
+          python -m venv "$RUNNER_TEMP/client-dist"
+          source "$RUNNER_TEMP/client-dist/bin/activate"
+          python -m pip install build
+          python -m build
+          python -I -m pip install dist/*.whl
+          python -I -c "from xinference_client.types import ChatCompletion"
+
       - name: Install dependencies
         env:
           MODULE: ${{ matrix.module }}
@@ -97,5 +108,5 @@ jobs:
           python -c "from xinference_client import RESTfulClient, AsyncRESTfulClient"
         working-directory: .
 
-      - name: Test async client
+      - name: Run client tests
         run: python -m pytest -v tests
