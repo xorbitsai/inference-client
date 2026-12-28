@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from . import _version
+from .client.restful import XinferenceAPIError
 from .client.restful.async_restful_client import AsyncClient as AsyncRESTfulClient
 from .client.restful.restful_client import Client as RESTfulClient
 
