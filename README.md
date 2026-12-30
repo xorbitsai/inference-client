@@ -2,6 +2,9 @@
 Xinference provides a restful client for managing and accessing models programmatically.
 
 ## Install
+
+Requires Python 3.11 or later.
+
 ```shell
 pip install xinference-client
 ```
